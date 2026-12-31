@@ -62,7 +62,12 @@ for hook in $0.d/*; do
     # Execute the file (the ./ is optional if the directory is in your PATH)
     echo "    $hook" >> $LOG
     "$hook" "$1" "$2" "$3" "$4" "$5" <<< "$STD_IN" *>&1 | /usr/bin/tee --append $LOG 1>&2
-    LAST_EXIT_CODE=$?
+    # Preserve the hook's exit code even when tee succeeds.
+    statuses=("${PIPESTATUS[@]}")
+    LAST_EXIT_CODE=${statuses[0]}
+    if [[ $LAST_EXIT_CODE == 0 ]]; then
+      LAST_EXIT_CODE=${statuses[1]}
+    fi
     echo "$LAST_EXIT_CODE $hook" 1>&2
     if [ $LAST_EXIT_CODE != 0 ];
     then
